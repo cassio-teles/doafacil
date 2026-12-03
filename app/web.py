@@ -53,9 +53,13 @@ def home():
 @protected
 def estoque():
     with db() as s:
-        rows = s.execute(select(LoteDoacao,Produto).join(Produto)).all()
+        busca = request.args.get("busca", "").strip()[:120]
+        consulta = select(LoteDoacao, Produto).join(Produto).order_by(Produto.nome, LoteDoacao.id_lote)
+        if busca:
+            consulta = consulta.where(Produto.nome.icontains(busca, autoescape=True))
+        rows = s.execute(consulta).all()
         dados = [(l,p,situacao(l,date.today())) for l,p in rows]
-        return render_template("estoque.html",dados=dados)
+        return render_template("estoque.html", dados=dados, busca=busca)
 
 @bp.route("/distribuicoes/nova",methods=["GET","POST"])
 @protected
