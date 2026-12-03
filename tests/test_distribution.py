@@ -35,3 +35,18 @@ class DistributionTests(unittest.TestCase):
                     distribuir(s,1,lote,qtd,1)
                 s.rollback()
             self.assertEqual(s.get(LoteDoacao,1).quantidade_disponivel,20)
+
+    def test_stock_search(self):
+        client = self.app.test_client()
+        client.post("/login", data={"email": "demo@doafacil.local", "senha": "senha-teste-longa-123"})
+        response = client.get("/estoque", query_string={"busca": "ARRO"})
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        self.assertIn("Arroz", html)
+        self.assertIn("1 lote(s) encontrado(s).", html)
+        self.assertNotIn("<td>Feijão</td>", html)
+        empty = client.get("/estoque", query_string={"busca": "%"}).get_data(as_text=True)
+        self.assertIn("Nenhum alimento encontrado", empty)
+        self.assertIn("0 lote(s) encontrado(s).", empty)
+        all_rows = client.get("/estoque").get_data(as_text=True)
+        self.assertIn("3 lote(s) encontrado(s).", all_rows)
