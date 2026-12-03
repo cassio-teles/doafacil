@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
-from flask import Flask, jsonify
+from flask import Flask
+from app.routes import health_bp
 
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -13,10 +14,16 @@ def create_app(config=None):
     )
     if config:
         app.config.update(config)
+    if not app.testing and not app.config.get("SECRET_KEY"):
+        raise RuntimeError("Configure DOAFACIL_SECRET_KEY antes de iniciar a aplicação.")
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+    app.register_blueprint(health_bp)
 
-    @app.get("/health")
-    def health():
-        return jsonify(status="ok")
+    @app.after_request
+    def security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
 
     return app
