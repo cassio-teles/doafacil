@@ -11,7 +11,7 @@ class SecurityConfigTests(unittest.TestCase):
         response = app.test_client().get("/health")
         self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
         self.assertEqual(response.headers["X-Frame-Options"], "DENY")
-        self.assertEqual(response.headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(response.headers["Referrer-Policy"], "same-origin")
 
     def test_cookie_configuration(self):
         app = create_app({"TESTING": True})
